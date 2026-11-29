@@ -2523,3 +2523,209 @@ body {
   color: #05070d;
   box-shadow: 0 0 0 3px #ffffff;
 }
+
+/* ------------------------------------------------------------------
+   Configuración: mismo sistema que el resto (superficies, teal y foco
+   blanco). La capa heredada pintaba encabezados y bordes en rojo.
+   ------------------------------------------------------------------ */
+.settings-menu {
+  background: #080d14;
+  border-right: 1px solid #16212b;
+}
+
+.settings-group {
+  color: #7d8f9b;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.settings-item {
+  border-radius: 12px;
+  color: #b9c6cd;
+}
+
+.settings-item.is-selected {
+  background: #eaf3f5;
+  color: #05070d;
+  box-shadow: 0 0 0 3px #ffffff;
+}
+
+.settings-item.is-selected .si-desc {
+  color: #33414a;
+}
+
+.sp-title {
+  font-size: 26px;
+  font-weight: 700;
+  color: #eaf3f5;
+  letter-spacing: -.01em;
+}
+
+.sp-hr {
+  background: #16212b;
+}
+
+.pb-label {
+  color: #dbe7ea;
+}
+
+.pb-sub,
+.pl-note,
+.pl-tip {
+  color: #8fa2ad;
+}
+
+.pb-opt .radio {
+  border-color: #3a4a55;
+}
+
+.pb-opt.is-checked .radio {
+  border-color: #00d2be;
+  background: #00d2be;
+}
+
+@-webkit-keyframes zephyr-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+@keyframes zephyr-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+
+.sp-switch {
+  width: 56px;
+  height: 30px;
+  border-radius: 999px;
+  background: #1b2833;
+  border: 1px solid #2a3a45;
+}
+
+.sp-switch.on {
+  background: #00d2be;
+  border-color: #00d2be;
+}
+
+.account-header-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 8px 0 22px;
+}
+
+.account-avatar {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(0, 210, 190, .12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #4fe3d4;
+}
+
+.account-avatar svg {
+  width: 40px;
+  height: 40px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+
+.account-name {
+  font-size: 26px;
+  font-weight: 700;
+  color: #eaf3f5;
+}
+
+.account-sub {
+  margin-top: 4px;
+  font-size: 16px;
+  color: #8fa2ad;
+}
+
+.account-empty {
+  margin-top: 10px;
+  padding: 18px 20px;
+  border: 1px dashed #1e2a35;
+  border-radius: 14px;
+  color: #7d8f9b;
+  font-size: 16px;
+}
+
+/* Bloques absorbidos de «Control parental» y «Pantalla y compatibilidad». */
+.merged-block {
+  position: relative;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid #16212b;
+}
+
+/* El panel puede crecer: debe poder desplazarse. */
+#settings-right {
+  overflow-y: auto;
+  padding-bottom: 90px;
+}
+
+.merged-block.merged-absolute {
+  position: relative;
+  height: 190px;
+  margin-top: 8px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.merged-block .pb-row {
+  position: absolute;
+  left: 0;
+}
+
+/* El panel de configuración crece y el contenedor desplaza. */
+.settings-panel {
+  height: auto;
+  min-height: 100%;
+}
+
+.merged-block {
+  padding-bottom: 40px;
+}
+
+/* Las piezas del panel parental venían posicionadas en absoluto: en flujo se
+   solapaban entre sí. */
+.merged-block .pl-title,
+.merged-block .pl-tip,
+.merged-block .pl-label,
+.merged-block .pl-note,
+.merged-block .sp-switch {
+  position: static;
+  width: auto;
+  left: auto;
+  top: auto;
+  margin: 0 0 10px 0;
+}
+
+.merged-block .pl-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: #eaf3f5;
+}
+
+.merged-block .pl-label {
+  color: #dbe7ea;
+  font-weight: 600;
+}
+
+.merged-block .sp-switch {
+  display: inline-block;
+  margin-right: 12px;
+}
+
+.merged-block .pl-note,
+.merged-block .pl-tip {
+  color: #8fa2ad;
+  font-size: 15px;
+}
+
+/* El avatar arrastraba un resplandor rojo de la capa heredada. */
+.account-avatar,
+.account-avatar.is-focused {
+  box-shadow: none;
+  border: 0;
+}

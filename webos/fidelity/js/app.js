@@ -1409,66 +1409,13 @@
       { label: "Configuración", page: -1, icon: "settings", action: "settings", bottom: !0 },
     ],
     j = [
-      {
-        id: "profile",
-        label: "Mi cuenta",
-        desc: "Tu perfil en este televisor",
-        group: "Tu cuenta",
-      },
-      {
-        id: "history",
-        label: "Mi lista",
-        desc: "Historial y favoritos",
-        group: "Tu cuenta",
-      },
-      {
-        id: "addons",
-        label: "Agregar Addons",
-        desc: "Anime, Cine, Novelas y TDT",
-        group: "Contenido",
-      },
-      {
-        id: "share",
-        label: "Compartir APP",
-        desc: "Instálala en otra TV",
-        group: "Aplicación",
-      },
-      {
-        id: "playback",
-        label: "Configuración global",
-        desc: "Subtítulos y preferencias",
-        group: "Aplicación",
-      },
-      {
-        id: "parent",
-        label: "Control parental",
-        desc: "Bloqueo de contenido adulto",
-        group: "Aplicación",
-      },
-      {
-        id: "display",
-        label: "Pantalla y compatibilidad",
-        desc: "Ajuste para TVs con imagen recortada",
-        group: "Aplicación",
-      },
-      {
-        id: "netdiag",
-        label: "Diagnóstico",
-        desc: "Pruebas de red y streaming",
-        group: "Sistema",
-      },
-      {
-        id: "feedback",
-        label: "Ayuda y Feedback",
-        desc: "Comunidad y soporte",
-        group: "Sistema",
-      },
-      {
-        id: "about",
-        label: "Sobre nosotros",
-        desc: "Versión y actualizaciones",
-        group: "Sistema",
-      },
+      { id: "profile", label: "Mi cuenta", desc: "Perfil local", group: "Tu cuenta" },
+      { id: "history", label: "Mi lista", desc: "Historial y favoritos", group: "Tu cuenta" },
+      { id: "playback", label: "Configuración global", desc: "Reproducción y subtítulos", group: "Aplicación" },
+      { id: "parent", label: "Control parental", desc: "Contenido +18", group: "Aplicación" },
+      { id: "display", label: "Pantalla", desc: "Tamaño de interfaz", group: "Aplicación" },
+      { id: "netdiag", label: "Diagnóstico", desc: "Estado del servicio y la red", group: "Sistema" },
+      { id: "about", label: "Sobre nosotros", desc: "Versión y créditos", group: "Sistema" },
     ],
     W = {
       profile:
@@ -9573,7 +9520,26 @@
   function Ha() {
     (ye || renderSettingsScreen(), lt("settings"), Ua(0, !1), setFocus(je[0]));
   }
+
+  /* Subvistas retiradas: se sacan del DOM y del mapa (no quedan accesibles).
+       «Control parental» y «Pantalla y compatibilidad» no se pierden: su
+       contenido se injerta al final de Configuración global. */
+  function limpiarAjustesRetirados() {
+    if (window.__zephyrAjustesLimpios) return;
+    window.__zephyrAjustesLimpios = !0;
+    (function () {
+      var retiradas = ["addons", "share", "feedback"],
+        i;
+      for (i = 0; i < retiradas.length; i++) {
+        var id = retiradas[i];
+        if (ze[id] && ze[id].parentNode) ze[id].parentNode.removeChild(ze[id]);
+        delete ze[id];
+      }
+    })();
+  }
+
   function Ua(e, a) {
+    limpiarAjustesRetirados();
     if ("string" == typeof e)
       for (var i = 0; i < j.length; i++)
         if (j[i].id === e) {
@@ -9592,9 +9558,6 @@
     } else if ("history" === n && ze.history && be) {
       var s = renderHistoryPanel();
       (be.replaceChild(s, ze.history), (ze.history = s));
-    } else if ("addons" === n && ze.addons && be) {
-      var l = renderAddonsPanel();
-      (be.replaceChild(l, ze.addons), (ze.addons = l));
     } else
       "netdiag" === n &&
         ze.netdiag &&
@@ -9606,6 +9569,7 @@
       ze.hasOwnProperty(c) && ze[c].classList.toggle("is-active", c === n);
     a && setFocus(findFirstFocusable(ze[n]) || je[e]);
   }
+
   window.openSettingsCategory = Ua;
   window.__zephyrAbrirDetalle = ba;
   function Fa(t) {
@@ -9642,81 +9606,22 @@
     t.appendChild(s);
   }
   function renderAccountPanel() {
-    var t = createEl("div", "settings-panel account-panel");
+    var panel = createEl("div", "settings-panel account-panel");
     var header = createEl("div", "account-header-row");
-    var a = createEl("div", "account-avatar");
-    a.innerHTML = W.profile;
-    header.appendChild(a);
+    var avatar = createEl("div", "account-avatar");
+    avatar.innerHTML = B.user || "";
     var info = createEl("div", "account-profile-info");
-    info.appendChild(createEl("div", "account-number", Q.id || "XUPER-TV-WEBOS-FLUX"));
-    var badges = createEl("div", "account-badges-row");
-    badges.appendChild(createEl("span", "account-badge badge-vip", "VIP PREMIUM"));
-    badges.appendChild(createEl("span", "account-badge badge-free", "100% GRATIS"));
-    badges.appendChild(createEl("span", "account-badge badge-device", "LG WEBOS"));
-    info.appendChild(badges);
+    info.appendChild(createEl("div", "account-name", "Perfil local"));
+    info.appendChild(createEl("div", "account-sub", "Los datos se guardan en este televisor"));
+    header.appendChild(avatar);
     header.appendChild(info);
-    t.appendChild(header);
-
-    var grid = createEl("div", "account-metrics-grid");
-    var m1 = createEl("div", "account-metric-card");
-    m1.appendChild(createEl("div", "am-label", "PLAN Y SUSCRIPCIÓN"));
-    m1.appendChild(createEl("div", "am-val", "Acceso Ilimitado"));
-    m1.appendChild(createEl("div", "am-sub", "Sin pagos ni suscripciones"));
-    grid.appendChild(m1);
-
-    var m2 = createEl("div", "account-metric-card");
-    m2.appendChild(createEl("div", "am-label", "MOTOR DE VIDEO"));
-    m2.appendChild(createEl("div", "am-val", "Modo Fluido fMP4"));
-    m2.appendChild(createEl("div", "am-sub", "Demuxer nativo webOS"));
-    grid.appendChild(m2);
-
-    var m3 = createEl("div", "account-metric-card");
-    m3.appendChild(createEl("div", "am-label", "SEGURIDAD Y RED"));
-    m3.appendChild(createEl("div", "am-val", "DoH Anycast Activo"));
-    m3.appendChild(createEl("div", "am-sub", "Camuflaje anti-bloqueo SNI"));
-    grid.appendChild(m3);
-    t.appendChild(grid);
-
-    var n = createEl("div", "account-actions-row"),
-      r = createEl("div", "account-action-btn focusable"),
-      o = createEl("div", "account-action-btn focusable"),
-      s = createEl("div", "account-action-btn focusable");
-    r.innerHTML = W.history + "<span>Ver mi lista</span>";
-    o.innerHTML = W.addons + "<span>Administrar Addons</span>";
-    s.innerHTML = W.share + "<span>Compartir APP</span>";
-
-    r._activate = function () { Ua("history", !0); };
-    r._onMove = function (e) {
-      return "left" === e ? (setFocus(je[0]), !0) : "right" === e && (setFocus(o), !0);
-    };
-
-    o._activate = function () { sa(); };
-    o._onMove = function (e) {
-      return "left" === e ? (setFocus(r), !0) : "right" === e && (setFocus(s), !0);
-    };
-
-    s._activate = function () { Ua("share", !0); };
-    s._onMove = function (e) {
-      return "left" === e && (setFocus(o), !0);
-    };
-
-    n.appendChild(r);
-    n.appendChild(o);
-    n.appendChild(s);
-    t.appendChild(n);
-
-    var l = createEl("div", "account-card");
-    l.appendChild(createEl("div", "account-card-title", "Almacenamiento Local Seguro"));
-    l.appendChild(
-      createEl(
-        "div",
-        "account-card-text",
-        "Tus canales favoritos, el progreso de películas, capítulos vistos y configuración se guardan exclusivamente en la memoria interna de tu televisor LG webOS. Esta app es 100% privada y no transmite datos a servidores externos."
-      )
+    panel.appendChild(header);
+    panel.appendChild(
+      createEl("div", "account-empty", "Los perfiles y la sincronización llegarán más adelante.")
     );
-    t.appendChild(l);
-    return t;
+    return panel;
   }
+
   function renderHistoryPanel() {
     for (
       var t = createEl("div", "settings-panel history-panel"),
