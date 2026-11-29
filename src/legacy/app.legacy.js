@@ -5813,7 +5813,29 @@
        fueran ligeros. Usa exactamente el mismo riel de 10 + "Ver más". */
     return buildCatalogRail(t, a, n, r || "Catálogo");
   }
+  /* Agrupa temporadas y deja un mapa id -> hermanos para la tira del detalle.
+     El mapa evita meter referencias cruzadas dentro de los ítems. */
+  function aplicarSeries(items) {
+    var out = window.ZephyrSeries && window.ZephyrSeries.groupSeasons
+      ? window.ZephyrSeries.groupSeasons(items)
+      : items;
+    window.__zephyrSeasons = window.__zephyrSeasons || {};
+    for (var i = 0; i < out.length; i++) {
+      var it = out[i];
+      if (it && it._siblings) {
+        for (var j = 0; j < it._siblings.length; j++) {
+          window.__zephyrSeasons[String(it._siblings[j].id)] = it._siblings;
+        }
+      }
+    }
+    return out;
+  }
+
+  /* Ganchos para pruebas y diagnóstico (mismo criterio que openSettingsCategory). */
+  window.__zephyrAplicarSeries = aplicarSeries;
+
   function buildCatalogRail(t, a, n, r, sectionInfo, sectionContext, categoryKey) {
+    a = aplicarSeries(a);
     if (!a || !a.length) return n;
     var o = n || 772,
       s = createEl("div", "kids-subtitle", r || "Catálogo");
@@ -5895,6 +5917,9 @@
     d = Math.min(a.length, MAX_RAIL);
     for (c = 0; c < d; c++) {
       var poster = xt(a[c], RAIL_STEP * c, 0, RAIL_W, RAIL_H, { gold: !0 });
+      if (a[c]._seasonCount > 1) {
+        poster.appendChild(createEl("div", "poster-seasons", a[c]._seasonCount + " temporadas"));
+      }
       poster._onMove = withHeroUp(
         t,
         0 === c ? withDrawerLeft(poster, railMove(l, c)) : railMove(l, c)
@@ -7017,6 +7042,24 @@
       metaWrap.appendChild(createEl("span", "detail-badge detail-badge-country", n.country));
     }
     oe.appendChild(metaWrap);
+
+    /* Serie agrupada: un chip por temporada; el activo es el ítem abierto. */
+    var grupoTemps = (window.__zephyrSeasons || {})[String(n.id)];
+    if (grupoTemps && grupoTemps.length > 1) {
+      var tiraTemps = createEl("div", "seasons-strip");
+      for (var ts = 0; ts < grupoTemps.length; ts++) {
+        (function (hermano, indice) {
+          var chip = createEl(
+            "div",
+            "season-chip focusable" + (String(hermano.id) === String(n.id) ? " is-active" : ""),
+            "T" + (indice + 1)
+          );
+          chip._activate = function () { ba(hermano); };
+          tiraTemps.appendChild(chip);
+        })(grupoTemps[ts], ts);
+      }
+      oe.appendChild(tiraTemps);
+    }
     if (n.tagline && "—" !== n.tagline && n.tagline !== n.title) {
       oe.appendChild(createEl("div", "detail-tagline", n.tagline));
     }
@@ -9267,6 +9310,7 @@
     a && setFocus(findFirstFocusable(ze[n]) || je[e]);
   }
   window.openSettingsCategory = Ua;
+  window.__zephyrAbrirDetalle = ba;
   function Fa(t) {
     var a = createEl("div", "settings-panel");
     return (a.appendChild(createEl("div", "sp-title", t)), a);

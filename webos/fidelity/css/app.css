@@ -2344,3 +2344,45 @@ body {
   color: #05070d;
   stroke: currentColor;
 }
+
+/* Insignia y tira de temporadas de una serie agrupada. */
+.poster-seasons {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(5, 7, 13, .82);
+  border: 1px solid rgba(0, 210, 190, .45);
+  color: #4fe3d4;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+
+.seasons-strip {
+  display: flex;
+  gap: 10px;
+  margin: 14px 0 6px;
+}
+
+.season-chip {
+  min-width: 64px;
+  height: 40px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .06);
+  border: 1px solid #16212b;
+  color: #dbe7ea;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.season-chip.is-active {
+  background: #eaf3f5;
+  color: #05070d;
+  border-color: #eaf3f5;
+}
