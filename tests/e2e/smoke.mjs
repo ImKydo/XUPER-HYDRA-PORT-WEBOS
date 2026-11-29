@@ -109,6 +109,10 @@ async function main() {
         );
         await sleep(250);
       }
+      if (s.name === "home") {
+        const kickers = await chrome.browser.eval(sid, `document.querySelectorAll('#screen-home .hero-kicker').length`);
+        if (kickers !== 0) errors.push(`el hero muestra ${kickers} kicker(s) «Destacado»`);
+      }
       const info = await chrome.browser.eval(
         sid,
         `(() => { const s = ${inScreen}; return JSON.stringify({

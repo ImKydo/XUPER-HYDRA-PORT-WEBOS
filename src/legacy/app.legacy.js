@@ -5394,7 +5394,6 @@
     var media = createEl("img", "hero-media");
     media.alt = "";
     var body = createEl("div", "hero-body"),
-      kicker = createEl("div", "hero-kicker", opts.kicker || "Destacado"),
       title = createEl("div", "hero-title"),
       meta = createEl("div", "hero-meta"),
       desc = createEl("div", "hero-desc"),
@@ -5411,7 +5410,7 @@
     play.appendChild(createEl("span", null, "Ver ahora"));
 
     (actions.appendChild(play), actions.appendChild(info),
-      body.appendChild(kicker), body.appendChild(title), body.appendChild(meta),
+      body.appendChild(title), body.appendChild(meta),
       body.appendChild(desc), body.appendChild(actions),
       hero.appendChild(media),
       hero.appendChild(createEl("div", "hero-scrim hero-scrim-l")),
