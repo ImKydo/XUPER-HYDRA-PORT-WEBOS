@@ -615,6 +615,15 @@
       "date": "2026-11-28"
     },
     {
+      "id": "T7.7",
+      "phase": "F7",
+      "title": "TV en vivo y Categorías con el sistema nuevo",
+      "status": "done",
+      "commit": "dcc66fc",
+      "evidence": "live-main 18px/#080d14, tarjeta 22px con acento teal, opciones 14px; contenido de TV de x=48 a x=120 sin quedar bajo el raíl",
+      "date": "2026-11-28"
+    },
+    {
       "id": "T7.8",
       "phase": "F7",
       "title": "Ajustes y Mi cuenta limpios",
