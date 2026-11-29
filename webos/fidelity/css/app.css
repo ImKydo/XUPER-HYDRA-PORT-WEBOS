@@ -2386,3 +2386,140 @@ body {
   color: #05070d;
   border-color: #eaf3f5;
 }
+
+/* ------------------------------------------------------------------
+   Teclado de búsqueda: teclas más grandes y foco del sistema nuevo
+   (la capa heredada usaba pastilla dorada #c8912f).
+   ------------------------------------------------------------------ */
+.search-keyboard {
+  width: 600px;
+  background: #05070d;
+  border-right: 1px solid #16212b;
+}
+
+.search-keyboard .kb-edit {
+  left: 34px;
+  top: 56px;
+  width: 532px;
+  height: 76px;
+  padding: 0 22px;
+  border-radius: 14px;
+  background: #080d14;
+  border: 1px solid #16212b;
+  color: #eaf3f5;
+  font-size: 24px;
+}
+
+.search-keyboard .kb-edit.is-focused {
+  border-color: #eaf3f5;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, .9);
+}
+
+.search-keyboard .kb-actions {
+  left: 34px;
+  top: 160px;
+  width: 532px;
+  height: 60px;
+}
+
+.search-keyboard .kb-action {
+  height: 60px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .05);
+  border: 1px solid #16212b;
+  color: #dbe7ea;
+}
+
+.search-keyboard .kb-action.is-focused {
+  background: #eaf3f5;
+  border-color: #eaf3f5;
+  color: #05070d;
+  box-shadow: 0 0 0 3px #ffffff;
+}
+
+.search-keyboard .kb-action.go {
+  background: #00d2be;
+  border-color: #00d2be;
+  color: #04121a;
+  font-weight: 700;
+}
+
+.search-keyboard .kb-action.go.is-focused {
+  background: #4fe3d4;
+  color: #04121a;
+}
+
+.search-keyboard .kb-row {
+  left: 34px;
+  height: 80px;
+}
+
+.search-keyboard .kb-key {
+  width: 72px;
+  height: 72px;
+  margin-right: 4px;
+  border-radius: 12px;
+  font-size: 32px;
+  line-height: 72px;
+  color: #dbe7ea;
+  background: rgba(255, 255, 255, .05);
+  border: 1px solid #16212b;
+}
+
+.search-keyboard .kb-key.is-focused {
+  background: #eaf3f5;
+  border-color: #eaf3f5;
+  color: #05070d;
+  box-shadow: 0 0 0 3px #ffffff;
+}
+
+/* 5 teclas de 72 + 4 separaciones de 4 = 380; la barra ocupa el resto (152)
+   para no salirse del panel de 600. */
+.search-keyboard .kb-key.space {
+  width: 152px;
+  background: rgba(255, 255, 255, .04);
+}
+
+/* Las sugerencias no deben salirse por la derecha. */
+.search-suggestions {
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* Sugerencias: chips acotados para que las cinco quepan en la fila. */
+.search-suggestions {
+  gap: 10px;
+  align-items: center;
+}
+
+.search-suggestions .search-sug-label {
+  flex: 0 0 auto;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  color: #8fa2ad;
+  text-transform: none;
+}
+
+.search-suggestions .search-sug-chip {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 200px;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .06);
+  border: 1px solid #16212b;
+  color: #dbe7ea;
+  font-size: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.search-suggestions .search-sug-chip.is-focused {
+  background: #eaf3f5;
+  border-color: #eaf3f5;
+  color: #05070d;
+  box-shadow: 0 0 0 3px #ffffff;
+}

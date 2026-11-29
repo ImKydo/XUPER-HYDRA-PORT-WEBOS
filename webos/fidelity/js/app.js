@@ -8151,7 +8151,7 @@
       l++
     ) {
       var d = createEl("div", "kb-row");
-      d.style.top = 264 + 88.5 * l + "px";
+      d.style.top = 250 + 82 * l + "px";
       for (var c = 0; c < s[l].length; c++) {
         var p = createEl(
           "div",
@@ -8170,10 +8170,7 @@
       }
       ce.appendChild(d);
     }
-    var u = createEl("div", "kb-feedback focusable", "Feedback");
-    ((u._activate = function () { }),
-      bindMagicActivate(u),
-      ce.appendChild(u));
+
     var hotRef = document.querySelector(".search-hot-refresh");
     if (hotRef) {
       hotRef.classList.add("focusable");
