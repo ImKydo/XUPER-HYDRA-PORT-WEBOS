@@ -595,6 +595,33 @@
       "commit": null,
       "evidence": "",
       "date": null
+    },
+    {
+      "id": "T7.5",
+      "phase": "F7",
+      "title": "Teclado de búsqueda",
+      "status": "done",
+      "commit": "c4ba99f",
+      "evidence": "teclas 72, foco blanco, sin Feedback, sugerencias acotadas",
+      "date": "2026-11-28"
+    },
+    {
+      "id": "T7.6",
+      "phase": "F7",
+      "title": "Portadas por proxy con caché",
+      "status": "done",
+      "commit": "f1882ae",
+      "evidence": "ruta /img con DoH y LRU; 311 ms primera, 6 ms segunda; 4 unitarias y 4 e2e",
+      "date": "2026-11-28"
+    },
+    {
+      "id": "T7.8",
+      "phase": "F7",
+      "title": "Ajustes y Mi cuenta limpios",
+      "status": "done",
+      "commit": "2b99237",
+      "evidence": "7 entradas, sin addons/share/feedback; Mi cuenta vacía; estilo nuevo",
+      "date": "2026-11-28"
     }
   ]
 }

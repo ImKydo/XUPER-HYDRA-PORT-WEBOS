@@ -3,7 +3,7 @@
 Plan: `.hermes/plans/2026-11-26_224922-xupertv-v2-reconstruccion-verificada.md`
 Actualizado: 2026-11-27T06:49:10.518Z
 
-**Avance global: 57/66 tareas (86 %)**
+**Avance global: 60/69 tareas (87 %)**
 
 | Fase | Hechas | Total |
 |---|---|---|
@@ -14,7 +14,7 @@ Actualizado: 2026-11-27T06:49:10.518Z
 | F4 | 4 | 7 |
 | F5 | 6 | 7 |
 | F6 | 24 | 24 |
-| F7 | 0 | 4 |
+| F7 | 3 | 7 |
 
 ## F0
 
@@ -121,5 +121,8 @@ Actualizado: 2026-11-27T06:49:10.518Z
 | · | T7.2 | Conectar a Ajustes | pending |  |  |  |
 | · | T7.3 | Migrar Búsqueda, Sección, Detalle, Inicio | pending |  |  |  |
 | · | T7.4 | Reproductor intocable | pending |  |  |  |
+| ✔ | T7.5 | Teclado de búsqueda | done | `c4ba99f` | teclas 72, foco blanco, sin Feedback, sugerencias acotadas | 2026-11-28 |
+| ✔ | T7.6 | Portadas por proxy con caché | done | `f1882ae` | ruta /img con DoH y LRU; 311 ms primera, 6 ms segunda; 4 unitarias y 4 e2e | 2026-11-28 |
+| ✔ | T7.8 | Ajustes y Mi cuenta limpios | done | `2b99237` | 7 entradas, sin addons/share/feedback; Mi cuenta vacía; estilo nuevo | 2026-11-28 |
 
 _Generado por `node tools/progress.mjs --render`. No editar a mano._
