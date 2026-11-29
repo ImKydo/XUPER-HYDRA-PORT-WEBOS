@@ -2729,3 +2729,109 @@ body {
   box-shadow: none;
   border: 0;
 }
+
+/* ------------------------------------------------------------------
+   TV en vivo y modal de Categorías con el sistema nuevo.
+   Solo superficie, radio y color: la geometría y el comportamiento
+   (favoritos, foco al primer canal, tecla amarilla) no se tocan.
+   ------------------------------------------------------------------ */
+.live-main {
+  border-radius: 18px;
+  background: #080d14;
+  border: 1px solid #16212b;
+}
+
+.live-frame {
+  border-radius: 14px;
+}
+
+.live-info {
+  border-radius: 0 0 18px 18px;
+}
+
+.live-list-status,
+.live-preview-status {
+  color: #8fa2ad;
+}
+
+.pc-channel {
+  border-radius: 14px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, .03);
+}
+
+.pc-channel.is-focused {
+  background: rgba(234, 243, 245, .08);
+  border-color: #eaf3f5;
+  box-shadow: 0 0 0 3px #ffffff;
+}
+
+.pc-channel-fav,
+.pc-fav-star {
+  border-radius: 10px;
+}
+
+/* Modal de Categorías */
+.catalog-filter-card {
+  background: #080d14;
+  border: 1px solid #16212b;
+  border-radius: 22px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .6);
+}
+
+.catalog-filter-title {
+  border-left-color: #00d2be;
+  color: #eaf3f5;
+}
+
+.catalog-filter-sub {
+  color: #8fa2ad;
+}
+
+.catalog-filter-section-label {
+  color: #4fe3d4;
+  letter-spacing: .08em;
+}
+
+.catalog-filter-option,
+.catalog-filter-chip,
+.catalog-filter-genre {
+  background: rgba(255, 255, 255, .04);
+  border: 1px solid #16212b;
+  border-radius: 14px;
+  color: #dbe7ea;
+}
+
+.catalog-filter-option.is-focused,
+.catalog-filter-chip.is-focused,
+.catalog-filter-genre.is-focused,
+.catalog-filter-option.is-selected,
+.catalog-filter-chip.is-selected,
+.catalog-filter-genre.is-selected {
+  background: #eaf3f5;
+  border-color: #eaf3f5;
+  color: #05070d;
+  box-shadow: 0 0 0 3px #ffffff;
+}
+
+/* La página de TV comparte el lienzo desplazado por el raíl: se recuadra en
+   1824 px para que nada quede debajo del menú ni se salga por la derecha. */
+.home-page:first-child {
+  left: 0;
+  width: 1824px;
+}
+
+.home-page:first-child .live-main,
+.home-page:first-child .live-fast {
+  left: 24px;
+}
+
+.home-page:first-child .live-list {
+  left: 1232px;
+  width: 568px;
+}
+
+/* La lista de canales acaba a la misma altura que el reproductor. */
+.home-page:first-child .live-list {
+  height: 720px;
+}
