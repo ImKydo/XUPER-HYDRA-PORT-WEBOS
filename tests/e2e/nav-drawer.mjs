@@ -128,6 +128,25 @@ await key("Backspace", 461, 600);
 e = await estado();
 check("Back cierra", !e.abierto && e.foco.indexOf("poster") !== -1, JSON.stringify(e));
 
+// Las acciones comparten fondo claro al enfocar: su icono debe oscurecerse
+// igual que el de las secciones, o se camufla.
+await key("ArrowLeft", 37);
+await chrome.browser.eval(
+  sid,
+  `(() => { const it = [...document.querySelectorAll('.notify-item')].filter((x) => x.textContent.trim() === 'Buscar')[0]; it.classList.add('is-focused'); return 1; })()`
+);
+await sleep(200);
+const contrasteAccion = JSON.parse(await chrome.browser.eval(sid, `(() => {
+  const it = document.querySelector('.notify-item.is-focused');
+  const fig = it.querySelector('svg path, svg circle, svg rect');
+  const rgb = (v) => String(v).split('(')[1].split(')')[0].split(',').map(Number).slice(0, 3);
+  const lum = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  const f = rgb(getComputedStyle(it).backgroundColor);
+  const t = fig ? rgb(getComputedStyle(fig).stroke) : [0, 0, 0];
+  return JSON.stringify({ fondo: f, trazo: t, delta: Math.round(Math.abs(lum(f) - lum(t))) });
+})()`));
+check("el icono de la acción no se camufla", contrasteAccion.delta > 120, JSON.stringify(contrasteAccion));
+
 chrome.close();
 server.close();
 console.log(fallos.length ? `\n${fallos.length} comprobaciones fallan` : "\ncajón lateral OK");

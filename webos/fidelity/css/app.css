@@ -2329,3 +2329,25 @@ body {
   height: 52px;
   min-height: 52px;
 }
+
+/* La capa heredada escala el elemento enfocado (1.08). En el raíl rompe la
+   columna: la caja de 44 pasa a 48 y se corre 5 px. El foco se marca con color
+   y fondo, no con tamaño. */
+.home-tabs .tab-item.is-focused,
+.home-tabs .tab-item.is-selected,
+.home-tabs .home-notify .notify-item.is-focused,
+.home-tabs .home-notify .notify-item:hover,
+.home-tabs .home-notify .notify-item:focus {
+  -webkit-transform: none;
+  transform: none;
+}
+
+/* La acción enfocada pinta fondo claro, pero el contenedor del icono conservaba
+   el color del estado anterior: trazo blanco sobre blanco. Se fija el color en
+   el contenedor y el SVG lo hereda con currentColor. */
+.home-tabs .home-notify .notify-item.is-focused .n-normal,
+.home-tabs .home-notify .notify-item.is-focused .n-normal svg,
+.home-tabs .home-notify .notify-item.is-focused .n-normal svg * {
+  color: #05070d;
+  stroke: currentColor;
+}
