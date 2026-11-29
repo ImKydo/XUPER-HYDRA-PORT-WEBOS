@@ -3804,7 +3804,7 @@
         var loadImg = function (img) {
           if (img && !img.hasAttribute("src")) {
             img.style.display = "";
-            img.src = img.getAttribute("data-poster-src");
+            img.src = imgUrl(img.getAttribute("data-poster-src"));
           }
         };
         var evictImg = function (img) {
@@ -3912,12 +3912,38 @@
   /* Antes, si el CDN fallaba la imagen se ocultaba y la tarjeta quedaba negra
      (complete: true, naturalWidth: 0). Ahora se reintenta una vez por http://
      —webOS viejo falla solo con TLS— y, si tampoco, se pinta un placeholder. */
+  /* Portadas por el proxy local: resuelve por DoH y cachea en el servicio.
+     Si no hay servicio configurado se usa la URL original. */
+  function imgUrl(url) {
+    if (!url || !/^https?:\/\//i.test(url)) return url;
+    var base = p && p.baseUrl ? String(p.baseUrl).replace(/\/$/, "") : "";
+    if (!base) return url;
+    return base + "/img?u=" + encodeURIComponent(url);
+  }
+
+  function prefetchPortadas(items) {
+    if (!items || !items.length) return;
+    for (var i = 0; i < Math.min(items.length, 10); i++) {
+      var u = imgUrl(items[i] && items[i].poster);
+      if (u) {
+        var im = new Image();
+        im.src = u;
+      }
+    }
+  }
+
   function attachPoster(img, src, card) {
     if (!img) return img;
     img.setAttribute("decoding", "async");
     img.setAttribute("data-poster-src", src);
     img.onerror = function () {
-      if (this.src && 0 === this.src.indexOf("https://") && !this._httpFallback) {
+      var actual = this.src || "";
+      if (actual.indexOf("/img?u=") !== -1 && !this._proxyFallback) {
+        this._proxyFallback = !0;
+        this.src = decodeURIComponent(actual.split("/img?u=")[1]);
+        return;
+      }
+      if (actual && 0 === actual.indexOf("https://") && !this._httpFallback) {
         this._httpFallback = !0;
         this.src = this.src.replace("https://", "http://");
         return;
@@ -6121,6 +6147,7 @@
   function buildCatalogRail(t, a, n, r, sectionInfo, sectionContext, categoryKey) {
     a = aplicarSeries(a);
     if (!a || !a.length) return n;
+    prefetchPortadas(a);
     var o = n || 772,
       s = createEl("div", "kids-subtitle", r || "Catálogo");
     (placeAbsolute(s, 48, o, 1824, 40), t.appendChild(s), (o += 54));
@@ -8656,6 +8683,7 @@
         })(c, c % 5),
         he.appendChild(p));
     }
+    prefetchPortadas(i);
     if (((he.style.height = "874px"), t >= 0)) {
       var v = he.querySelectorAll(".poster.focusable")[t];
       (v || (v = findFirstFocusable(he)), v && setFocus(v));

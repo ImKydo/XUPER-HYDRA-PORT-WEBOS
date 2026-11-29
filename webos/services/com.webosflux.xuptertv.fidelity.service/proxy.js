@@ -6,6 +6,7 @@ var http = require("http"),
   tsIndexer = require("./ts-indexer"),
   dnsx = require("./dnsx"),
   upstream = require("./upstream"),
+  imgcache = require("./imgcache"),
   MAX_TOKENS = 6,
   tokens = {},
   order = [],
@@ -27,6 +28,12 @@ var http = require("http"),
   }),
   activeToken = null,
   activeUpstreams = [],
+  /* Portadas: 48 MB en televisiones con memoria de sobra, 24 MB en las de 1 GB. */
+  IMG_CACHE = imgcache.crearCache({
+    max: require("os").totalmem() < 1610612736 ? 24 * 1048576 : 48 * 1048576,
+    maxItem: 4 * 1048576,
+  }),
+  IMG_MAX_BYTES = 4 * 1048576,
   TS_PACKET_BYTES = 188,
   HLS_SEGMENT_SECONDS = 10,
   /* Contadores de diagnóstico: permiten saber desde la app si los cortes son
@@ -951,6 +958,90 @@ function noteSegEnd(h, res, failed) {
     } catch (e) {}
   h.rec.err = failed ? String(failed).slice(0, 24) : "";
 }
+/* Sirve una portada por DoH + SNI y la deja en caché. La app pide
+   /img?u=<url codificada>; si algo falla responde 502 y la app reintenta
+   contra la URL directa. */
+function sendImage(req, res) {
+  var cola = (req.url || "").slice(5),
+    m = /(?:^|&)u=([^&]+)/.exec(cola),
+    destino = "";
+  try {
+    destino = decodeURIComponent(m ? m[1] : "");
+  } catch (err) {
+    destino = "";
+  }
+  if (!/^https?:\/\//i.test(destino)) {
+    res.writeHead(400, { "Content-Type": "text/plain" });
+    return void res.end("bad-url");
+  }
+  var cacheado = IMG_CACHE.get(destino);
+  if (cacheado) {
+    res.writeHead(200, {
+      "Content-Type": cacheado.tipo,
+      "Cache-Control": "public, max-age=86400",
+      "Access-Control-Allow-Origin": "*",
+    });
+    return void res.end(cacheado.buf);
+  }
+  var parsed = urlmod.parse(destino),
+    host = parsed.hostname;
+  if (!host) {
+    res.writeHead(400, { "Content-Type": "text/plain" });
+    return void res.end("no-host");
+  }
+  resolveHostIp({ url: destino }, function (ip) {
+    var ipFinal = dnsx.isIpv4(ip) ? ip : host,
+      esHttps = "https:" === parsed.protocol,
+      opciones = {
+        host: ipFinal,
+        port: parsed.port || (esHttps ? 443 : 80),
+        path: parsed.path || "/",
+        method: "GET",
+        headers: {
+          Host: host,
+          "User-Agent": "Mozilla/5.0 (Web0S; Linux/SmartTV)",
+          Accept: "image/*,*/*;q=0.8",
+          "Accept-Encoding": "identity",
+        },
+        agent: esHttps ? httpsAgent : httpAgent,
+        rejectUnauthorized: !1,
+      };
+    if (esHttps) opciones.servername = host;
+    var peticion = (esHttps ? https : http).request(opciones, function (r) {
+      if (r.statusCode >= 400) {
+        r.resume();
+        res.writeHead(r.statusCode || 502, { "Content-Type": "text/plain" });
+        return void res.end("cdn");
+      }
+      var trozos = [],
+        total = 0;
+      r.on("data", function (d) {
+        total += d.length;
+        if (total <= IMG_MAX_BYTES) trozos.push(d);
+      });
+      r.on("end", function () {
+        var buf = Buffer.concat(trozos),
+          tipo = r.headers["content-type"] || "image/jpeg";
+        if (buf.length && buf.length === total) IMG_CACHE.put(destino, buf, tipo);
+        res.writeHead(200, {
+          "Content-Type": tipo,
+          "Cache-Control": "public, max-age=86400",
+          "Access-Control-Allow-Origin": "*",
+        });
+        res.end(buf);
+      });
+    });
+    peticion.on("error", function () {
+      res.writeHead(502, { "Content-Type": "text/plain" });
+      res.end("cdn");
+    });
+    peticion.setTimeout(12000, function () {
+      peticion.abort();
+    });
+    peticion.end();
+  });
+}
+
 function handler(e, t) {
   try {
     e.setTimeout(0);
@@ -967,6 +1058,7 @@ function handler(e, t) {
       }),
       void t.end()
     );
+  if (0 === (e.url || "").indexOf("/img?")) return void sendImage(e, t);
   if ("/media/abort" === e.url)
     return (
       killActiveStreams(),
