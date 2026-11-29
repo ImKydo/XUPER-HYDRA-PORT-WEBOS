@@ -2835,3 +2835,90 @@ body {
 .home-page:first-child .live-list {
   height: 720px;
 }
+
+/* Filas absorbidas en Configuración global (nativas, sin posiciones heredadas). */
+.prefs-extra {
+  position: absolute;
+  left: 0;
+  width: 1478px;
+  padding-top: 18px;
+  border-top: 1px solid #16212b;
+}
+
+.prefs-extra .prefs-row {
+  position: relative;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 26px;
+  min-height: 46px;
+}
+
+.prefs-extra .prefs-row .pb-label {
+  width: 300px;
+  min-width: 300px;
+  white-space: nowrap;
+  font-size: 20px;
+  font-weight: 600;
+  color: #dbe7ea;
+}
+
+.prefs-extra .prefs-row .pb-opt {
+  margin-left: 0;
+}
+
+.prefs-extra .prefs-row .pb-sub {
+  font-size: 15px;
+  color: #8fa2ad;
+}
+
+#settings-right {
+  overflow-y: auto;
+}
+
+/* Los hijos de las filas nuevas heredaban posiciones absolutas del panel
+   parental. En flujo quedan alineados dentro de su fila. */
+.prefs-extra .prefs-row > * {
+  position: static;
+  left: auto;
+  top: auto;
+}
+
+.prefs-extra .prefs-row .sp-switch {
+  flex: 0 0 56px;
+  width: 56px;
+  min-width: 56px;
+  height: 30px;
+  border-radius: 999px;
+  background: #1b2833;
+  border: 1px solid #2a3a45;
+  margin: 0;
+}
+
+.prefs-extra .prefs-row .sp-switch.on {
+  background: #00d2be;
+  border-color: #00d2be;
+}
+
+.prefs-extra .prefs-row .pb-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 4px;
+  border-radius: 10px;
+}
+
+/* Opciones de radio: sin resplandor heredado y con foco de sistema. */
+.prefs-extra .pb-opt.is-checked,
+.prefs-extra .pb-opt.is-focused,
+.pb-opt.is-checked,
+.pb-opt.is-focused {
+  box-shadow: none;
+}
+
+.prefs-extra .pb-opt.is-focused {
+  background: rgba(234, 243, 245, .1);
+  box-shadow: 0 0 0 2px #ffffff;
+}

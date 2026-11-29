@@ -1127,9 +1127,7 @@
     j = [
       { id: "profile", label: "Mi cuenta", desc: "Perfil local", group: "Tu cuenta" },
       { id: "history", label: "Mi lista", desc: "Historial y favoritos", group: "Tu cuenta" },
-      { id: "playback", label: "Configuración global", desc: "Reproducción y subtítulos", group: "Aplicación" },
-      { id: "parent", label: "Control parental", desc: "Contenido +18", group: "Aplicación" },
-      { id: "display", label: "Pantalla", desc: "Tamaño de interfaz", group: "Aplicación" },
+      { id: "playback", label: "Configuración global", desc: "Reproducción, pantalla y +18", group: "Aplicación" },
       { id: "netdiag", label: "Diagnóstico", desc: "Estado del servicio y la red", group: "Sistema" },
       { id: "about", label: "Sobre nosotros", desc: "Versión y créditos", group: "Sistema" },
     ],
@@ -9240,18 +9238,90 @@
   /* Subvistas retiradas: se sacan del DOM y del mapa (no quedan accesibles).
        «Control parental» y «Pantalla y compatibilidad» no se pierden: su
        contenido se injerta al final de Configuración global. */
+  /* Deja cinco subvistas. «Control parental» y «Pantalla» se retiran como
+     paneles y sus ajustes se reconstruyen como filas nativas dentro de
+     Configuración global: mover sus nodos heredados los solapaba. */
   function limpiarAjustesRetirados() {
     if (window.__zephyrAjustesLimpios) return;
     window.__zephyrAjustesLimpios = !0;
-    (function () {
-      var retiradas = ["addons", "share", "feedback"],
-        i;
-      for (i = 0; i < retiradas.length; i++) {
-        var id = retiradas[i];
-        if (ze[id] && ze[id].parentNode) ze[id].parentNode.removeChild(ze[id]);
-        delete ze[id];
-      }
-    })();
+    var retiradas = ["addons", "share", "feedback", "parent", "display"],
+      i;
+    for (i = 0; i < retiradas.length; i++) {
+      var id = retiradas[i];
+      if (ze[id] && ze[id].parentNode) ze[id].parentNode.removeChild(ze[id]);
+      delete ze[id];
+    }
+    if (!ze.playback || ze.playback.querySelector(".prefs-extra")) return;
+
+    /* Debajo del último control del panel. */
+    var ultimo = 0,
+      hijos = ze.playback.children,
+      k;
+    for (k = 0; k < hijos.length; k++) {
+      var topFila = parseFloat(hijos[k].style.top);
+      if (!isNaN(topFila)) ultimo = Math.max(ultimo, topFila + 84);
+    }
+    var extra = createEl("div", "prefs-extra");
+    extra.style.top = (ultimo + 20) + "px";
+
+    /* --- Contenido +18 --- */
+    var filaAdulto = createEl("div", "pb-row prefs-row");
+    filaAdulto.appendChild(createEl("div", "pb-label", "Contenido +18"));
+    var sw = createEl("div", "sp-switch focusable " + (X.adultEnabled ? "on" : "off"));
+    var nota = createEl(
+      "div",
+      "pb-sub",
+      X.adultEnabled ? "Se muestran categorías y canales +18" : "Se ocultan categorías y canales +18"
+    );
+    sw._activate = function () {
+      X.adultEnabled = !X.adultEnabled;
+      Q.adultEnabled = X.adultEnabled;
+      writeJsonStorage($, Q);
+      sw.className = "sp-switch focusable " + (X.adultEnabled ? "on" : "off");
+      nota.textContent = X.adultEnabled
+        ? "Se muestran categorías y canales +18"
+        : "Se ocultan categorías y canales +18";
+      renderLiveChannelList(X.channel);
+      Yt(X.adultEnabled ? "Contenido +18 habilitado" : "Contenido +18 oculto");
+    };
+    filaAdulto.appendChild(sw);
+    filaAdulto.appendChild(nota);
+    extra.appendChild(filaAdulto);
+
+    /* --- Tamaño de interfaz (venía de «Pantalla y compatibilidad») --- */
+    var filaEscala = createEl("div", "pb-row prefs-row");
+    filaEscala.appendChild(createEl("div", "pb-label", "Tamaño de interfaz"));
+    var opciones = [
+      { id: "auto", label: "Automático" },
+      { id: "hd", label: "Compatibilidad HD" }
+    ];
+    for (var o = 0; o < opciones.length; o++) {
+      (function (op, indice) {
+        var opt = createEl(
+          "div",
+          "pb-opt focusable" + (Q.uiScaleMode === op.id ? " is-checked" : "")
+        );
+        opt.style.marginLeft = (0 === indice ? 0 : 28) + "px";
+        opt.appendChild(createEl("div", "radio"));
+        opt.appendChild(createEl("span", null, op.label));
+        opt._activate = function () {
+          Q.uiScaleMode = op.id;
+          writeJsonStorage($, Q);
+          applyViewportScale();
+          Yt("hd" === op.id ? "Compatibilidad HD activada" : "Tamaño automático restaurado");
+          var pares = filaEscala.querySelectorAll(".pb-opt");
+          for (var q = 0; q < pares.length; q++)
+            pares[q].classList.toggle("is-checked", pares[q] === opt);
+          setFocus(opt);
+        };
+        filaEscala.appendChild(opt);
+      })(opciones[o], o);
+    }
+    extra.appendChild(filaEscala);
+
+    ze.playback.appendChild(extra);
+    ze.playback.style.height = ultimo + 320 + "px";
+    ze.playback.style.minHeight = "100%";
   }
 
   function Ua(e, a) {
