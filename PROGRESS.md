@@ -1,7 +1,7 @@
 # Progreso — XuperTV webOS
 
 Plan: `.hermes/plans/2026-11-26_224922-xupertv-v2-reconstruccion-verificada.md`
-Actualizado: 2026-11-27T06:49:10.518Z
+Actualizado: 2026-11-29T03:55:31.613Z
 
 **Avance global: 61/70 tareas (87 %)**
 
@@ -124,6 +124,6 @@ Actualizado: 2026-11-27T06:49:10.518Z
 | ✔ | T7.5 | Teclado de búsqueda | done | `c4ba99f` | teclas 72, foco blanco, sin Feedback, sugerencias acotadas | 2026-11-28 |
 | ✔ | T7.6 | Portadas por proxy con caché | done | `f1882ae` | ruta /img con DoH y LRU; 311 ms primera, 6 ms segunda; 4 unitarias y 4 e2e | 2026-11-28 |
 | ✔ | T7.7 | TV en vivo y Categorías con el sistema nuevo | done | `dcc66fc` | live-main 18px/#080d14, tarjeta 22px con acento teal, opciones 14px; contenido de TV de x=48 a x=120 sin quedar bajo el raíl | 2026-11-28 |
-| ✔ | T7.8 | Ajustes y Mi cuenta limpios | done | `2b99237` | 7 entradas, sin addons/share/feedback; Mi cuenta vacía; estilo nuevo | 2026-11-28 |
+| ✔ | T7.8 | Ajustes y Mi cuenta limpios | done | `79e1b33` | 5 entradas; +18 y tamaño como filas nativas en global; Mi cuenta limpia; e2e 6/6 | 2026-11-29 |
 
 _Generado por `node tools/progress.mjs --render`. No editar a mano._
