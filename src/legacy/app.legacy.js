@@ -8271,26 +8271,14 @@
       updateSearchSuggestions(e.trim());
       var scoredMatches = [];
       var seenIds = {};
+      var motorBusqueda = window.ZephyrSearch;
       for (var i = 0; i < l.length; i++) {
         var itm = l[i];
         if (!itm || !itm.id || seenIds[itm.id]) continue;
-        var title = normalizeText(itm.title || ""),
-          alias = itm.alias ? normalizeText(itm.alias) : "";
-        var matchScore = 0;
-        if (title === t) {
-          matchScore += 2000;
-        } else if (0 === title.indexOf(t)) {
-          matchScore += 1000;
-        } else {
-          var wordIdx = title.indexOf(" " + t);
-          if (-1 !== wordIdx) {
-            matchScore += 500;
-          } else if (-1 !== title.indexOf(t)) {
-            matchScore += 250;
-          } else if (alias && -1 !== alias.indexOf(t)) {
-            matchScore += 150;
-          }
-        }
+        /* Puntuación tolerante: prefijos, abreviaturas y una errata. */
+        var matchScore = motorBusqueda
+          ? motorBusqueda.score(e, itm)
+          : (normalizeText(itm.title || "").indexOf(t) !== -1 ? 250 : 0);
         if (matchScore > 0) {
           seenIds[itm.id] = !0;
           var numScore = parseFloat(itm.score) || 0;
@@ -8311,7 +8299,7 @@
         a.push(scoredMatches[k].item);
       }
       if (
-        (qa(a),
+        (qa(aplicarSeries(a)),
           X.searchTimer && clearTimeout(X.searchTimer),
           "portal" === p.mode && t.length >= 2)
       ) {
@@ -8332,7 +8320,7 @@
                 var l = normalizeCatalogItem(t.items[o], i.length + 1);
                 n[String(l.id)] || ((n[String(l.id)] = !0), i.push(l));
               }
-              qa(i);
+              qa(aplicarSeries(i));
             }
           });
         }, 350);

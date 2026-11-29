@@ -1,4 +1,4 @@
 {
-  "modules": ["generated/icons.js", "modules/series.js", "legacy/app.legacy.js"],
+  "modules": ["generated/icons.js", "modules/search.js", "modules/series.js", "legacy/app.legacy.js"],
   "noWrap": ["legacy/app.legacy.js"]
 }
