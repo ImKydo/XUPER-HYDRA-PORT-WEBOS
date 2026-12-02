@@ -13,6 +13,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: seeds
@@ -60,3 +61,58 @@ jobs:
           fi
           git commit -m "seeds: pool $(date -u +%Y-%m-%dT%H:%MZ)"
           git push origin HEAD:seeds
+
+  salud:
+    needs: mint
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Codigo de la app
+        uses: actions/checkout@v4
+
+      - name: Pool publicado (rama seeds)
+        uses: actions/checkout@v4
+        with:
+          ref: seeds
+          path: pool
+
+      - name: Medir el pool
+        id: medir
+        run: |
+          set +e
+          node tools/seed-health.mjs --file pool/seeds.json --strict --json > health.json
+          echo "codigo=$?" >> "$GITHUB_OUTPUT"
+          cat health.json
+
+      - name: Abrir o cerrar el aviso
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          estado=$(node -e "const r=require('./health.json');process.stdout.write(r.ok?'sano':'bajo')" 2>/dev/null || echo "ilegible")
+          vivas=$(node -e "const r=require('./health.json');process.stdout.write(String(r.vivas))" 2>/dev/null || echo "?")
+          detalle=$(node -e "const r=require('./health.json');process.stdout.write(\`vivas=\${r.vivas} total=\${r.total} porVencer=\${r.porVencer} vencidas=\${r.vencidas} sinExp=\${r.sinExp} duplicadas=\${r.duplicadas} edadMin=\${r.edadMin}\`)" 2>/dev/null || echo "sin datos")
+          numero=$(gh issue list --label semillas --state open --json number --jq '.[0].number' 2>/dev/null || true)
+
+          if [ "$estado" = "sano" ]; then
+            if [ -n "$numero" ]; then
+              gh issue comment "$numero" --body "Pool sano de nuevo: $detalle"
+              gh issue close "$numero"
+            fi
+            exit 0
+          fi
+
+          cuerpo="El pool de semillas bajó del umbral tras el acuñado.
+
+          \`\`\`
+          $detalle
+          \`\`\`
+
+          Si el acuñado falla varias horas seguidas, la app se quedará sin sesiones prestadas: revisa el workflow \`seeds\` y la red de salida del acuñador."
+
+          if [ -n "$numero" ]; then
+            gh issue comment "$numero" --body "$cuerpo"
+          else
+            gh issue create --label semillas --title "Semillas bajas: vivas=$vivas" --body "$cuerpo"
+          fi

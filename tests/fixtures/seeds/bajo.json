@@ -1,0 +1,35 @@
+{
+ "at": 1796215898623,
+ "seeds": [
+  {
+   "sn": "s0",
+   "userId": 0,
+   "userToken": "t0",
+   "exp": 1796223698
+  },
+  {
+   "sn": "s1",
+   "userId": 1,
+   "userToken": "t1",
+   "exp": 1796223698
+  },
+  {
+   "sn": "s2",
+   "userId": 2,
+   "userToken": "t2",
+   "exp": 1796223698
+  },
+  {
+   "sn": "s3",
+   "userId": 3,
+   "userToken": "t3",
+   "exp": 1796223698
+  },
+  {
+   "sn": "s4",
+   "userId": 4,
+   "userToken": "t4",
+   "exp": 1796223698
+  }
+ ]
+}
