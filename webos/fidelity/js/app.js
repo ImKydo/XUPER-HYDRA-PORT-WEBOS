@@ -9761,6 +9761,12 @@
 
   /* Gancho de prueba: el modo por título no tiene UI propia, así que la
      verificación necesita leer el mapa y fijar un modo sin recorrer menús. */
+  /* La lista de canales vive en el panel del reproductor y se abre con una
+     tecla; la prueba necesita abrirla sin simular el mando. */
+  window.__zephyrAbrirCanales = function () {
+    if ("function" === typeof no) no();
+  };
+
   window.__zephyrModoTitulo = {
     leer: function () {
       return { mapa: Cn, modo: X.streamMode, item: X.playerItem ? Sn(X.playerItem) : "" };
@@ -12896,6 +12902,115 @@
       e && e.parentNode && e.parentNode.removeChild(e),
       returnFocus && at(returnFocus) && setFocus(returnFocus));
   }
+  /* --- Canales recientes -------------------------------------------------
+     Se guardan nombre y logo junto a la clave: si el portal renombra el canal
+     o lo saca de la fila, el acceso rápido sigue siendo reconocible. Caducan a
+     los 30 días y nunca pasan de seis. */
+  var LIVE_RECENT_KEY = "xupertv.liveRecent.v1",
+    LIVE_RECENT_MAX = 6,
+    LIVE_RECENT_DIAS = 30;
+
+  function leerCanalesRecientes() {
+    var crudo = readJsonStorage(LIVE_RECENT_KEY, []),
+      out = [],
+      limite = Date.now() - LIVE_RECENT_DIAS * 864e5,
+      i,
+      r;
+    if (!crudo || "object" !== typeof crudo || !crudo.length) return out;
+    for (i = 0; i < crudo.length && out.length < LIVE_RECENT_MAX; i++) {
+      r = crudo[i];
+      if (!r || !r.k || !(r.t > limite)) continue;
+      out.push(r);
+    }
+    return out;
+  }
+
+  function recordarCanalReciente(indice) {
+    var canal = F[indice];
+    if (!canal) return;
+    var clave = liveChannelKey(canal),
+      previos = leerCanalesRecientes(),
+      out = [],
+      i;
+    if (!clave) return;
+    out.push({ k: clave, n: canal.name || "", l: canal.logo || "", t: Date.now() });
+    for (i = 0; i < previos.length && out.length < LIVE_RECENT_MAX; i++)
+      if (previos[i].k !== clave) out.push(previos[i]);
+    writeJsonStorage(LIVE_RECENT_KEY, out);
+  }
+
+  function renderCanalesRecientes(lista) {
+    var host = createEl("div", "pc-recent"),
+      previos = leerCanalesRecientes();
+    if (
+      !previos.length ||
+      liveFavoritesOnly ||
+      liveSearchOpen ||
+      !!(liveSearchText || "")
+    )
+      return;
+    host.appendChild(createEl("div", "pc-recent-title", "Recientes"));
+    for (var i = 0; i < previos.length; i++)
+      (function (r) {
+        var indice = -1,
+          j;
+        for (j = 0; j < F.length; j++)
+          if (liveChannelKey(F[j]) === r.k) {
+            indice = j;
+            break;
+          }
+        var chip = createEl("div", "pc-recent-chip focusable");
+        chip._channel = indice;
+        var logo = createEl("div", "ic");
+        if (r.l) {
+          logo.style.backgroundImage = "url(" + r.l + ")";
+          logo.style.backgroundSize = "contain";
+          logo.style.backgroundRepeat = "no-repeat";
+          logo.style.backgroundPosition = "center";
+        }
+        chip.appendChild(logo);
+        chip.appendChild(createEl("span", null, r.n || "Canal"));
+        if (indice < 0) {
+          chip.classList.add("is-missing");
+          chip._activate = function () {
+            Yt("Ese canal ya no está en la lista");
+          };
+        } else {
+          chip._activate = function () {
+            recordarCanalReciente(indice);
+            Kt(indice, !0);
+            fr(indice);
+          };
+        }
+        chip._onMove = function (t) {
+          var hermano;
+          if ("right" === t) {
+            hermano = this.nextSibling;
+            hermano && hermano.classList.contains("pc-recent-chip") && setFocus(hermano);
+            return !0;
+          }
+          if ("left" === t) {
+            hermano = this.previousSibling;
+            hermano && hermano.classList.contains("pc-recent-chip") && setFocus(hermano);
+            return !0;
+          }
+          if ("down" === t) {
+            var visibles = visibleLiveIndexes();
+            visibles.length && fr(visibles[0]);
+            return !0;
+          }
+          if ("up" === t) {
+            var todos = Se && Se.querySelector(".pc-btn-all");
+            todos && setFocus(todos);
+            return !0;
+          }
+          return !0;
+        };
+        host.appendChild(chip);
+      })(previos[i]);
+    lista.insertBefore(host, lista.firstChild);
+  }
+
   function renderLiveChannelList(t) {
     var previousFocus = X.focus,
       previousChannel =
@@ -12909,7 +13024,7 @@
     if (Se) {
       var i = Se.querySelector(".pc-list");
       if (i) {
-        if ((removeAllChildren(i), (Xe = {}), Mt && Mt.isAddon)) {
+        if ((removeAllChildren(i), (Xe = {}), renderCanalesRecientes(i), Mt && Mt.isAddon)) {
           var n = createEl("div", "pc-row-addon-promo focusable");
           var promoIcon = createEl("div", "promo-icon");
           promoIcon.innerHTML = gearSvg();
@@ -13002,6 +13117,7 @@
             channelIndex === X.channel && p.classList.add("is-current"),
             (p._activate = (function (e) {
               return function () {
+                recordarCanalReciente(e);
                 /* Elegir un canal desde la lupa debe terminar la búsqueda:
                    antes el texto quedaba pegado en el panel y las siguientes
                    veces el filtro seguía ocultando el resto de canales. */
@@ -13026,8 +13142,10 @@
                 if ("up" === t) {
                   if (e > 0) fr(visible[e - 1]);
                   else if (0 === e) {
+                    var reciente = Se.querySelector(".pc-recent-chip");
                     var a = Se.querySelector(".pc-row-addon-promo");
-                    if (a) setFocus(a);
+                    if (reciente) setFocus(reciente);
+                    else if (a) setFocus(a);
                     else {
                       var i = Se.querySelector(".pc-btn-all");
                       i && setFocus(i);

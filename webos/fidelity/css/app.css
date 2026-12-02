@@ -2922,3 +2922,58 @@ body {
   background: rgba(234, 243, 245, .1);
   box-shadow: 0 0 0 2px #ffffff;
 }
+
+/* Canales recientes de TV en vivo: fila de chips sobre la lista. */
+.pc-recent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0 14px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid #16212b;
+}
+
+.pc-recent-title {
+  font-size: 12px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: #7d8f9b;
+  margin-right: 4px;
+}
+
+.pc-recent-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 14px 0 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .04);
+  border: 1px solid #16212b;
+  color: #dbe7ea;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.pc-recent-chip .ic {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  border-radius: 50%;
+  background-color: #0b1119;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+.pc-recent-chip.is-focused {
+  background: #eaf3f5;
+  border-color: #eaf3f5;
+  color: #05070d;
+  box-shadow: 0 0 0 3px #ffffff;
+}
+
+.pc-recent-chip.is-missing {
+  opacity: .45;
+}
