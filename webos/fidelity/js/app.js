@@ -9758,6 +9758,19 @@
   }
 
   window.openSettingsCategory = Ua;
+
+  /* Gancho de prueba: el modo por título no tiene UI propia, así que la
+     verificación necesita leer el mapa y fijar un modo sin recorrer menús. */
+  window.__zephyrModoTitulo = {
+    leer: function () {
+      return { mapa: Cn, modo: X.streamMode, item: X.playerItem ? Sn(X.playerItem) : "" };
+    },
+    fijar: function (smooth) {
+      var it = X.playerItem || X.detail;
+      if (it) Tn(it, !!smooth);
+      return this.leer();
+    }
+  };
   window.__zephyrAbrirDetalle = ba;
   function Fa(t) {
     var a = createEl("div", "settings-panel");
@@ -9778,6 +9791,7 @@
             ? ((X.playback.streamMode =
               1 === this._index ? "smooth" : "normal"),
               (Cn = {}),
+              guardarModosPorTitulo(),
               X.playerItem && xn(X.playerItem))
             : "quality" === this._group
               ? (X.playback.quality = 1 === this._index ? "1080" : 2 === this._index ? "720" : "auto")
@@ -10771,8 +10785,39 @@
       ? X.detail || null
       : X.playerItem || X.detail || null;
   }
-  var Cn = {},
+  /* El modo elegido por título sobrevive a la sesión: antes vivía solo en
+     memoria y al reiniciar la app cada título volvía al modo global. */
+  var TITLE_MODES_KEY = "xupertv.titleModes.v1",
+    TITLE_MODES_MAX = 200,
+    Cn = leerModosPorTitulo(),
+    redReintento = { clave: "", n: 0, at: 0 },
+    frameTimer = 0,
+    framePrev = null,
     wn = "";
+
+  function leerModosPorTitulo() {
+    var crudo = readJsonStorage(TITLE_MODES_KEY, {}),
+      out = {},
+      claves = [],
+      k;
+    if (!crudo || "object" !== typeof crudo) return out;
+    for (k in crudo)
+      if (crudo.hasOwnProperty(k) && "boolean" === typeof crudo[k]) {
+        out[k] = crudo[k];
+        claves.push(k);
+      }
+    /* Tope de memoria: se quedan los últimos títulos usados. */
+    while (claves.length > TITLE_MODES_MAX) delete out[claves.shift()];
+    return out;
+  }
+
+  function guardarModosPorTitulo() {
+    var claves = [],
+      k;
+    for (k in Cn) if (Cn.hasOwnProperty(k)) claves.push(k);
+    while (claves.length > TITLE_MODES_MAX) delete Cn[claves.shift()];
+    writeJsonStorage(TITLE_MODES_KEY, Cn);
+  }
   function Sn(e) {
     if (!e) return "";
     if (isMovieItem(e))
@@ -10795,11 +10840,17 @@
     /* Un cambio de modo hecho por el espectador reabre la puerta al rescate
        automático y al vigilante de arranque. */
     ((smoothFallbackKey = ""), (xrKey = ""), (xr = !1),
-      (X.streamMode = t ? "smooth" : "normal"), a && (Cn[a] = !!t));
+      (X.streamMode = t ? "smooth" : "normal"),
+      a && ((Cn[a] = !!t), guardarModosPorTitulo()));
   }
   function _n() {
     ((wn = ""),
       (Xi = 0),
+      (X.stutter = null),
+      (redReintento = { clave: "", n: 0, at: 0 }),
+      frameTimer && clearInterval(frameTimer),
+      (frameTimer = 0),
+      (framePrev = null),
       ($i = !1),
       (X.audioPreferenceCode = X.audioPreferenceCode || "es-lat"),
       (X.episodeBrowserPage = 0),
@@ -13421,6 +13472,38 @@
           : -1 !== e.indexOf(".mp4") || -1 !== r.indexOf("mp4")
             ? "video/mp4"
             : "video/mp2t";
+      /* Tartamudeo del decodificador: se mide en segundo plano y se publica
+         como diagnóstico. No reinicia la reproducción por sí solo, para no
+         cambiar de fuente por un pico aislado. */
+      function iniciarVigilanciaFrames() {
+        detenerVigilanciaFrames();
+        framePrev = null;
+        frameTimer = setInterval(function () {
+          if ("vod" !== X.playerMode || !xe || !xe.getVideoPlaybackQuality) {
+            detenerVigilanciaFrames();
+            return;
+          }
+          var q = xe.getVideoPlaybackQuality();
+          if (framePrev) {
+            var dFrames = q.droppedVideoFrames - framePrev.d,
+              tFrames = q.totalVideoFrames - framePrev.t,
+              pct = tFrames > 0 ? dFrames / tFrames : 0;
+            if (tFrames >= 25 && pct > 0.15)
+              X.stutter = {
+                pct: Math.round(pct * 100),
+                dropped: dFrames,
+                at: Date.now()
+              };
+          }
+          framePrev = { d: q.droppedVideoFrames, t: q.totalVideoFrames };
+        }, 5000);
+      }
+      function detenerVigilanciaFrames() {
+        frameTimer && clearInterval(frameTimer);
+        frameTimer = 0;
+        framePrev = null;
+      }
+
       ((xe.onerror = function () {
         (Gn(), Nr(), logLive("err"));
         var t = xe.error && xe.error.code;
@@ -13499,7 +13582,7 @@
         )
           return;
         if (
-          (4 === t || 6 === t) &&
+          (2 === t || 4 === t || 6 === t) &&
           "vod" === X.playerMode &&
           "normal" === X.streamMode &&
           X.playerItem
@@ -13519,8 +13602,38 @@
               }, 0)
             );
         }
+        /* MEDIA_ERR_NETWORK (2) en VOD suele ser transitorio: se reintenta la
+           misma fuente desde donde estaba antes de cambiar de copia o de modo.
+           El tope de dos intentos y la espera progresiva evitan un bucle. */
+        if (2 === t && "vod" === X.playerMode && X.playerItem) {
+          var redClave =
+            (Ln(X.playerItem) || Sn(X.playerItem) || "") +
+            "|" +
+            String((X.playerEpisode && X.playerEpisode.id) || "");
+          if (redReintento.clave !== redClave)
+            redReintento = { clave: redClave, n: 0, at: 0 };
+          if (redReintento.n < 2 && Date.now() - redReintento.at > 4000) {
+            redReintento.n += 1;
+            redReintento.at = Date.now();
+            var posRed = Math.floor(xe.currentTime || 0);
+            if (posRed > 3) X.resumePosition = posRed;
+            var itemRed = X.playerItem;
+            return (
+              jr(
+                redReintento.n === 1
+                  ? "Reconectando la película…"
+                  : "Reconectando otra vez…"
+              ),
+              void setTimeout(function () {
+                "vod" === X.playerMode &&
+                  X.playerItem === itemRed &&
+                  sr();
+              }, 900 * redReintento.n)
+            );
+          }
+        }
         if (
-          (3 === t || 4 === t || 6 === t) &&
+          (2 === t || 3 === t || 4 === t || 6 === t) &&
           "vod" === X.playerMode &&
           X.playerItem &&
           xNextCopy()
@@ -13539,6 +13652,7 @@
           (Nr(), Gn(), v());
         }),
         (xe.onloadedmetadata = function () {
+          "vod" === X.playerMode && iniciarVigilanciaFrames();
           if ((Gn(), v(), "vod" === X.playerMode && "normal" === X.streamMode)) {
             var e = X.playerItem && X.playerItem.streamAudioInfo,
               t = preferredAudioIndex(e);
@@ -14090,6 +14204,7 @@
         t: Math.round((Number(xe && xe.currentTime) || 0) * 10) / 10,
         rs: (xe && xe.readyState) || 0,
         err: (xe && xe.error && xe.error.code) || 0,
+        stutter: X.stutter ? X.stutter.pct + "%" : "",
         buf: b && b.length ? Math.round(b.end(b.length - 1)) : 0,
         /* Rango del buffer y estado de red: solo diagnóstico, permite ver si
            el congelamiento es un hueco de buffer (b0) o una espera de red. */
