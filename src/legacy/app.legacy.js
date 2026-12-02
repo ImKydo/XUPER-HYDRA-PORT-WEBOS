@@ -5628,29 +5628,16 @@
     );
   }
   var ANIME_TITLE_REGEX = /naruto|boruto|shippuden|dragon ball|one piece|bleach|shingeki|titan|kimetsu|demon slayer|jujutsu|kaisen|hero academia|boku no hero|death note|hunter x hunter|chainsaw|evangelion|evangerion|spy x family|solo leveling|frieren|dan da dan|dandadan|kaiju|pokemon|digimon|sailor moon|inuyasha|haikyuu|sword art|slime|doraemon|saint seiya|seinto seiya|caballeros del zodiaco|yu-gi-oh|fullmetal|kaguya|fairy tail|black clover|tokyo ghoul|tokyo revengers|re:zero|dr. stone|vinland|helluva|hasbin|gurren|kusuriya|kuroshitsuji|ao no hako|tensei|sasaki|hyouken|hotel inhumans|tsuihou|link click|overgeared|youjo senk|smiling friends|dinosaucers|jayce|centurions|gen: lock|shin seiki/i;
+  /* La clasificación vive en src/modules/anime.js: combina la etiqueta del
+     portal (category/row), el género y las franquicias familiares conocidas.
+     Aquí solo se conserva el nombre histórico para no tocar a los llamadores. */
   function isAnimeItem(item) {
     if (!item) return false;
-    var title = normalizeText(item.title || item.alias || "");
-    if (
-      title.indexOf("sirenita") !== -1 ||
-      title.indexOf("spider-man") !== -1 ||
-      title.indexOf("tadeo") !== -1
-    )
-      return false;
-    var cat = normalizeText(item.category || "");
-    var row = normalizeText(item.row || "");
-    var g = normalizeText((item.genres || []).join(" "));
-    if (
-      cat.indexOf("anime") !== -1 ||
-      row.indexOf("anime") !== -1 ||
-      row.indexOf("dragon ball") !== -1 ||
-      g.indexOf("anime") !== -1
-    )
-      return true;
-    if (ANIME_TITLE_REGEX.test(title)) return true;
+    if (window.ZephyrAnime && typeof window.ZephyrAnime.esAnime === "function")
+      return window.ZephyrAnime.esAnime(item);
     return false;
   }
-  var KIDS_TITLE_REGEX = /bebefinn|cocomelon|dbillions|cancion|infantil|nursery|pocoyo|plim plim|masha|baby|diana and roma|blippi|chuchu|paw patrol|patrulla canina|bluey|dora la exploradora|cleo y cuquin|cantajuego|toy cantando|gallina pintadita|pj masks|heroes en pijamas|thomas|looney tunes|scooby|mickey|supergatinhos|supergatitos|puppy dog pals|star vs|bob esponja|duggee|ninjago|gumball|fresh beat|tiro loco|mision disfraz|pingu|ozzy|princesa valiente|capitan calzoncillos|hotel transilvania|paranorman|coraline|los invencibles|tadeo|spidey|peppa/i;
+
   function isKidsItem(item) {
     if (!item) return false;
     if (isAnimeItem(item)) return false;
