@@ -13890,6 +13890,14 @@
       t ? doResolveLive() : (eo = setTimeout(doResolveLive, 180));
     }
   }
+  /* Fecha real para la barra del reproductor: antes decía siempre "Hoy",
+     que no informa nada cuando el canal trae programación de otro día. */
+  function fechaDeHoy() {
+    var meses = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"],
+      d = new Date();
+    return d.getDate() + " " + meses[d.getMonth()];
+  }
+
   function renderPlayerInfoBar() {
     var e = "live" === X.playerMode,
       t = F[X.channel] || {},
@@ -13906,7 +13914,7 @@
         (a.style.display = "block"),
         (a.textContent = pad2(t.index || X.channel + 1)),
         (i.textContent = t.name || ""),
-        (n.textContent = "Hoy"),
+        (n.textContent = fechaDeHoy()),
         (o.textContent = t.time || ""),
         (s.style.display = "block"),
         (s.textContent = t.now || "En vivo"),
